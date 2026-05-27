@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Wikipedia × NewspaperArchive</title>
+  <style>
+    :root {
+      --bg: #f5f5f0;
+      --white: #ffffff;
+      --border: #d8d8d0;
+      --text: #1a1a1a;
+      --muted: #6b6b6b;
+      --accent: #2563eb;
+      --accent-light: #eff6ff;
+      --success: #166534;
+      --success-bg: #dcfce7;
+      --warn-bg: #fefce8;
+      --warn-border: #ca8a04;
+      --warn-text: #713f12;
+      --code-bg: #f0f0eb;
+      --highlight: #fef08a;
+      --red: #dc2626;
+      --red-bg: #fef2f2;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .page {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 28px 16px 60px;
+    }
+
+    /* ── Header ── */
+    .header {
+      margin-bottom: 24px;
+    }
+    .header h1 {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .header p {
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 3px;
+    }
+
+    /* ── Cards ── */
+    .card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px 20px;
+      margin-bottom: 14px;
+    }
+
+    .card-heading {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    /* ── Queue pills ── */
+    .queue {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .q-pill {
+      padding: 4px 11px;
+      font-size: 12px;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      background: var(--bg);
+      cursor: pointer;
+      color: var(--text);
+      transition: all 0.12s;
+      white-space: nowrap;
+    }
+    .q-pill:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-light); }
+    .q-pill.active { border-color: var(--accent); color: var(--accent); background: var(--accent-light); font-weight: 600; }
+
+    /* ── Form ── */
+    .row { display: grid; gap: 12px; margin-bottom: 12px; }
+    .row:last-child { margin-bottom: 0; }
+    .cols-2 { grid-template-columns: 1fr 1fr; }
+    .cols-3 { grid-template-columns: 1fr 1fr 1fr; }
+    .cols-4 { grid-template-columns: 1fr 1fr 1fr 80px; }
+
+    label {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    input[type=text], input[type=url], input[type=date], select, textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 13.5px;
+      font-family: inherit;
+      color: var(--text);
+      background: var(--white);
+      appearance: auto;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(37,99,235,0.1);
+    }
+    textarea { resize: vertical; min-height: 62px; }
+
+    /* ── Buttons ── */
+    .btn-primary {
+      padding: 9px 20px;
+      background: var(--accent);
+      color: white;
+      border: none;
+      border-radius: 7px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      letter-spacing: -0.01em;
+    }
+    .btn-primary:hover { background: #1d4ed8; }
+    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .btn-copy {
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 500;
+      background: var(--code-bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      cursor: pointer;
+      transition: all 0.12s;
+    }
+    .btn-copy:hover { background: #e4e4dc; }
+    .btn-copy.ok { background: var(--success-bg); color: var(--success); border-color: #86efac; }
+
+    /* ── Status badge ── */
+    .status {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+    .status.loading { background: var(--accent-light); color: var(--accent); }
+    .status.ok { background: var(--success-bg); color: var(--success); }
+    .status.err { background: var(--red-bg); color: var(--red); }
+
+    /* ── Output ── */
+    .output { display: none; }
+    .output.visible { display: block; }
+
+    .out-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--muted);
+      margin-bottom: 7px;
+      margin-top: 18px;
+    }
+    .out-label:first-child { margin-top: 0; }
+
+    .code-wrap {
+      position: relative;
+    }
+    .code-wrap pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 11px 13px;
+      font-family: 'Menlo', 'Consolas', 'Monaco', monospace;
+      font-size: 12.5px;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+    .code-wrap .copy-row {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 5px;
+    }
+
+    .ctrlf-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--accent-light);
+      border: 1px solid #bfdbfe;
+      border-radius: 7px;
+      padding: 9px 13px;
+    }
+    .ctrlf-row code {
+      flex: 1;
+      font-family: 'Menlo', 'Consolas', monospace;
+      font-size: 13px;
+      color: var(--accent);
+    }
+
+    .context-block {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 11px 13px;
+      font-family: 'Menlo', 'Consolas', monospace;
+      font-size: 12.5px;
+      white-space: pre-wrap;
+      word-break: break-all;
+      line-height: 1.7;
+    }
+    .context-block mark {
+      background: var(--highlight);
+      border-radius: 2px;
+      padding: 0 1px;
+    }
+
+    .notice {
+      padding: 10px 14px;
+      border-radius: 7px;
+      font-size: 13px;
+    }
+    .notice.warn { background: var(--warn-bg); border: 1px solid #fde68a; color: var(--warn-text); }
+    .notice.err { background: var(--red-bg); border: 1px solid #fecaca; color: var(--red); }
+
+    .edit-link {
+      font-size: 13px;
+      color: var(--accent);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-bottom: 14px;
+    }
+    .edit-link:hover { text-decoration: underline; }
+
+    .hint { font-size: 12px; color: var(--muted); margin-top: 5px; }
+
+    @media (max-width: 560px) {
+      .cols-2, .cols-3, .cols-4 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+<div class="page">
+
+  <div class="header">
+    <h1>Wikipedia × NewspaperArchive</h1>
+    <p>Generate paste-ready citations and find insertion points in Wikipedia articles.</p>
+  </div>
+
+  <!-- ── Article ── -->
+  <div class="card">
+    <div class="card-heading">Target Article</div>
+    <div class="queue" id="queue"></div>
+    <div class="row">
+      <div>
+        <label>Wikipedia Article Title</label>
+        <input type="text" id="articleTitle" placeholder="e.g. Tillie Klimek" autocomplete="off">
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Clipping ── -->
+  <div class="card">
+    <div class="card-heading">Clipping Details</div>
+    <div class="row">
+      <div>
+        <label>Headline</label>
+        <input type="text" id="headline" placeholder="As it appears in the newspaper">
+      </div>
+    </div>
+    <div class="row cols-3">
+      <div>
+        <label>Newspaper</label>
+        <input type="text" id="newspaper" placeholder="e.g. Chicago Tribune">
+      </div>
+      <div>
+        <label>Location (City, State)</label>
+        <input type="text" id="location" placeholder="e.g. Chicago, Illinois">
+      </div>
+      <div>
+        <label>Page</label>
+        <input type="text" id="page" placeholder="e.g. 1">
+      </div>
+    </div>
+    <div class="row cols-2">
+      <div>
+        <label>Date</label>
+        <input type="date" id="date">
+      </div>
+      <div>
+        <label>Placement</label>
+        <select id="placement">
+          <option value="inline">Inline — supports a specific sentence</option>
+          <option value="further">Further reading — general context</option>
+        </select>
+      </div>
+    </div>
+    <div class="row">
+      <div>
+        <label>NewspaperArchive URL</label>
+        <input type="url" id="naUrl" placeholder="https://www.newspaperarchive.com/...">
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Insertion point ── -->
+  <div class="card" id="insertionCard">
+    <div class="card-heading">Insertion Point</div>
+    <div class="row">
+      <div>
+        <label>Phrase from the sentence this clipping supports</label>
+        <textarea id="searchPhrase" placeholder="Paste a distinctive phrase from the target sentence — e.g. &quot;convicted of the murder of her husband&quot;. Used to locate the exact spot in the wikitext."></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Action ── -->
+  <div style="display:flex; align-items:center; gap:12px; margin-bottom:22px;">
+    <button class="btn-primary" id="genBtn" onclick="generate()">Generate Citation</button>
+    <span id="statusEl"></span>
+  </div>
+
+  <!-- ── Output ── -->
+  <div class="card output" id="outputCard">
+
+    <a class="edit-link" id="editLink" href="#" target="_blank">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+      Open in Edit Source
+    </a>
+
+    <!-- Citation wikitext -->
+    <div class="out-label">Citation Wikitext</div>
+    <div class="code-wrap">
+      <pre id="citationOut"></pre>
+      <div class="copy-row"><button class="btn-copy" onclick="cp('citationOut',this)">Copy</button></div>
+    </div>
+
+    <!-- Ctrl+F + context (inline only) -->
+    <div id="inlineSection">
+      <div class="out-label">Ctrl+F Search Term</div>
+      <div class="ctrlf-row">
+        <code id="ctrlFText"></code>
+        <button class="btn-copy" onclick="cp('ctrlFText',this)">Copy</button>
+      </div>
+
+      <div class="out-label">Context in Wikitext</div>
+      <div id="contextOut"></div>
+      <p class="hint" id="contextHint"></p>
+    </div>
+
+    <!-- Further reading (further only) -->
+    <div id="furtherSection" style="display:none;">
+      <div class="out-label">Further Reading Entry</div>
+      <div class="code-wrap">
+        <pre id="furtherOut"></pre>
+        <div class="copy-row"><button class="btn-copy" onclick="cp('furtherOut',this)">Copy</button></div>
+      </div>
+      <p class="hint">Paste under the <code>== Further reading ==</code> section.</p>
+    </div>
+
+    <!-- Edit summary -->
+    <div class="out-label">Edit Summary</div>
+    <div class="code-wrap">
+      <pre id="summaryOut"></pre>
+      <div class="copy-row"><button class="btn-copy" onclick="cp('summaryOut',this)">Copy</button></div>
+    </div>
+
+  </div>
+
+</div>
+
+<script>
+// ── Queue ────────────────────────────────────────────────────────
+const QUEUE = [
+  'Tillie Klimek',
+  'Johann Otto Hoch',
+  'Harry T. Hayward',
+  'Maria Barbella',
+  'Lizzie Halliday',
+  'Ellen E. Peck',
+  'Great Flood of 1881',
+  'Martha M. Place',
+  'Fredericka Mandelbaum',
+  'DeAutremont brothers',
+];
+
+const queueEl = document.getElementById('queue');
+QUEUE.forEach(title => {
+  const btn = document.createElement('button');
+  btn.className = 'q-pill';
+  btn.textContent = title;
+  btn.onclick = () => {
+    document.getElementById('articleTitle').value = title;
+    document.querySelectorAll('.q-pill').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  };
+  queueEl.appendChild(btn);
+});
+
+// Sync active pill when user types
+document.getElementById('articleTitle').addEventListener('input', function() {
+  const val = this.value.trim();
+  document.querySelectorAll('.q-pill').forEach(b => {
+    b.classList.toggle('active', b.textContent === val);
+  });
+});
+
+// Show/hide insertion point card
+document.getElementById('placement').addEventListener('change', function() {
+  document.getElementById('insertionCard').style.display =
+    this.value === 'inline' ? '' : 'none';
+});
+
+// ── Helpers ──────────────────────────────────────────────────────
+function fmtDate(raw) {
+  if (!raw) return '';
+  const [y, m, d] = raw.split('-').map(Number);
+  return new Date(y, m - 1, d).toLocaleDateString('en-US', {
+    month: 'long', day: 'numeric', year: 'numeric'
+  });
+}
+
+function buildRef(f) {
+  return `<ref>{{cite news |title=${f.headline} |newspaper=${f.newspaper} |location=${f.location} |date=${f.date} |page=${f.page} |url=${f.url} |via=NewspaperARCHIVE.com}}</ref>`;
+}
+
+function buildFurther(f) {
+  return `* {{cite news |title=${f.headline} |newspaper=${f.newspaper} |location=${f.location} |date=${f.date} |page=${f.page} |url=${f.url} |via=NewspaperARCHIVE.com}}`;
+}
+
+function esc(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+// Strip common wikitext markup so phrase search works on rendered-like text
+function searchableText(wikitext) {
+  return wikitext
+    .replace(/<ref[^>]*>[\s\S]*?<\/ref>/gi, '')
+    .replace(/<ref[^>]*\/>/gi, '')
+    .replace(/\{\{[^{}]*\}\}/g, '')
+    .replace(/\[\[(?:[^\]|]+\|)?([^\]]+)\]\]/g, '$1')
+    .replace(/'{2,3}/g, '');
+}
+
+function findPhrase(wikitext, phrase) {
+  if (!phrase.trim()) return null;
+  const clean = searchableText(wikitext);
+  const idx = clean.toLowerCase().indexOf(phrase.toLowerCase().trim());
+  if (idx === -1) return null;
+
+  // Find end of the sentence containing the match
+  const afterMatch = idx + phrase.trim().length;
+  let sentEnd = clean.indexOf('.', afterMatch);
+  if (sentEnd === -1) sentEnd = afterMatch;
+
+  const ctxStart = Math.max(0, idx - 280);
+  const ctxEnd = Math.min(clean.length, sentEnd + 120);
+  const ctx = clean.slice(ctxStart, ctxEnd);
+  const mStart = idx - ctxStart;
+  const mEnd = mStart + phrase.trim().length;
+
+  return {
+    ctx, mStart, mEnd,
+    ctrlF: phrase.trim().slice(0, 45)
+  };
+}
+
+async function fetchWikitext(title) {
+  const url = `https://en.wikipedia.org/w/api.php?action=query&titles=${encodeURIComponent(title)}&prop=revisions&rvprop=content&rvslots=main&format=json&origin=*`;
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const data = await res.json();
+  const pages = data.query.pages;
+  const id = Object.keys(pages)[0];
+  if (id === '-1') return null;
+  const rev = pages[id].revisions?.[0];
+  return rev?.slots?.main?.['*'] ?? rev?.['*'] ?? null;
+}
+
+function setStatus(msg, cls) {
+  const el = document.getElementById('statusEl');
+  el.innerHTML = msg ? `<span class="status ${cls}">${msg}</span>` : '';
+}
+
+// ── Generate ─────────────────────────────────────────────────────
+async function generate() {
+  const articleTitle = document.getElementById('articleTitle').value.trim();
+  const headline     = document.getElementById('headline').value.trim();
+  const newspaper    = document.getElementById('newspaper').value.trim();
+  const location     = document.getElementById('location').value.trim();
+  const dateRaw      = document.getElementById('date').value;
+  const page         = document.getElementById('page').value.trim();
+  const naUrl        = document.getElementById('naUrl').value.trim();
+  const placement    = document.getElementById('placement').value;
+  const searchPhrase = document.getElementById('searchPhrase').value.trim();
+
+  if (!articleTitle) { alert('Enter a Wikipedia article title.'); return; }
+  if (!headline || !newspaper || !dateRaw) {
+    alert('Please fill in headline, newspaper, and date.'); return;
+  }
+
+  const date = fmtDate(dateRaw);
+  const fields = { headline, newspaper, location, date, page, url: naUrl };
+
+  // Build outputs
+  const citation = buildRef(fields);
+  const further  = buildFurther(fields);
+  const placementLabel = placement === 'inline' ? 'inline citation' : 'further reading';
+  const summary  = `Added ${placementLabel}: ${newspaper}, ${date} via NewspaperArchive`;
+
+  document.getElementById('citationOut').textContent = citation;
+  document.getElementById('furtherOut').textContent  = further;
+  document.getElementById('summaryOut').textContent  = summary;
+
+  // Edit link
+  const editLink = document.getElementById('editLink');
+  editLink.href = `https://en.wikipedia.org/w/index.php?title=${encodeURIComponent(articleTitle)}&action=edit`;
+  editLink.lastChild.textContent = ` Open ${articleTitle} in Edit Source`;
+
+  // Show/hide sections
+  document.getElementById('inlineSection').style.display  = placement === 'inline'  ? '' : 'none';
+  document.getElementById('furtherSection').style.display = placement === 'further' ? '' : 'none';
+  document.getElementById('outputCard').classList.add('visible');
+
+  if (placement !== 'inline') {
+    setStatus('', '');
+    return;
+  }
+
+  // Fetch wikitext + find insertion point
+  setStatus('Fetching article…', 'loading');
+  document.getElementById('genBtn').disabled = true;
+
+  try {
+    const wikitext = await fetchWikitext(articleTitle);
+
+    if (!wikitext) {
+      setStatus('Article not found', 'err');
+      document.getElementById('ctrlFText').textContent = '';
+      document.getElementById('contextOut').innerHTML  =
+        `<div class="notice err">Could not find "${articleTitle}" on Wikipedia. Check the title spelling.</div>`;
+      document.getElementById('contextHint').textContent = '';
+      return;
+    }
+
+    setStatus('', '');
+
+    if (!searchPhrase) {
+      document.getElementById('ctrlFText').textContent = '—';
+      document.getElementById('contextOut').innerHTML  =
+        `<div class="notice warn">Enter a phrase from the target sentence above to locate the insertion point in the wikitext.</div>`;
+      document.getElementById('contextHint').textContent = '';
+      return;
+    }
+
+    const match = findPhrase(wikitext, searchPhrase);
+
+    if (!match) {
+      document.getElementById('ctrlFText').textContent = searchPhrase.slice(0, 45);
+      document.getElementById('contextOut').innerHTML  =
+        `<div class="notice warn">Phrase not found in the article wikitext. Try a shorter phrase (3–6 words), or copy the exact wording from Wikipedia's rendered article text.</div>`;
+      document.getElementById('contextHint').textContent = '';
+      return;
+    }
+
+    // Render context with highlight
+    document.getElementById('ctrlFText').textContent = match.ctrlF;
+
+    const before  = esc(match.ctx.slice(0, match.mStart));
+    const matched = esc(match.ctx.slice(match.mStart, match.mEnd));
+    const after   = esc(match.ctx.slice(match.mEnd));
+
+    document.getElementById('contextOut').innerHTML =
+      `<div class="context-block">${before}<mark>${matched}</mark>${after}</div>`;
+    document.getElementById('contextHint').textContent =
+      'Paste the citation immediately after the sentence containing the highlighted phrase (after the closing period).';
+
+  } catch (err) {
+    setStatus('Error', 'err');
+    document.getElementById('contextOut').innerHTML =
+      `<div class="notice err">Failed to fetch article: ${esc(err.message)}</div>`;
+  } finally {
+    document.getElementById('genBtn').disabled = false;
+  }
+}
+
+// ── Copy helper ──────────────────────────────────────────────────
+async function cp(id, btn) {
+  const text = document.getElementById(id).textContent;
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch {
+    const ta = document.createElement('textarea');
+    ta.value = text; document.body.appendChild(ta);
+    ta.select(); document.execCommand('copy');
+    document.body.removeChild(ta);
+  }
+  btn.textContent = 'Copied!';
+  btn.classList.add('ok');
+  setTimeout(() => { btn.textContent = 'Copy'; btn.classList.remove('ok'); }, 1500);
+}
+</script>
+</body>
+</html>
