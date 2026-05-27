@@ -1,3 +1,4 @@
+import base64
 import json
 import os
 import urllib.parse
@@ -49,23 +50,20 @@ def find_context(wikitext: str, sentence: str) -> dict | None:
     }
 
 
-def ai_suggest(title, wikitext, headline, newspaper, location, date, clipping_text):
+def ai_suggest(title, wikitext, headline, newspaper, location, date, image_data, image_type):
     client = anthropic.Anthropic()
-    body = wikitext[:14000] + ("\n[truncated]" if len(wikitext) > 14000 else "")
+    wiki_body = wikitext[:14000] + ("\n[truncated]" if len(wikitext) > 14000 else "")
 
-    prompt = f"""You are helping add newspaper citations to Wikipedia articles.
+    text_prompt = f"""The image above is a newspaper clipping.
 
 Wikipedia article: "{title}"
-
-=== WIKITEXT ===
-{body}
-
-=== NEWSPAPER CLIPPING ===
-Headline: {headline}
+Clipping headline: {headline}
 Source: {newspaper}{", " + location if location else ""}, {date}
-Content: {clipping_text or "(none — use headline only)"}
 
-Find the single best sentence in the wikitext where this clipping should be cited inline. \
+=== ARTICLE WIKITEXT ===
+{wiki_body}
+
+Read the clipping and find the single best sentence in the wikitext where it should be cited inline. \
 The <ref> tag goes immediately after that sentence's closing period.
 
 Return ONLY a JSON object, no prose, no code fences:
@@ -77,17 +75,29 @@ Return ONLY a JSON object, no prose, no code fences:
   "confidence": "high" | "medium" | "low"
 }}
 
-If the clipping is too general to support a specific sentence (no clear factual match), return:
+If the clipping is too general to support a specific sentence, return:
 {{
   "placement": "further_reading",
   "explanation": "one sentence explaining why it belongs in further reading",
   "confidence": "low"
 }}"""
 
+    content = [
+        {
+            "type": "image",
+            "source": {
+                "type": "base64",
+                "media_type": image_type,
+                "data": image_data,
+            },
+        },
+        {"type": "text", "text": text_prompt},
+    ]
+
     msg = client.messages.create(
         model="claude-sonnet-4-6",
         max_tokens=600,
-        messages=[{"role": "user", "content": prompt}],
+        messages=[{"role": "user", "content": content}],
     )
     raw = msg.content[0].text.strip()
     if raw.startswith("```"):
@@ -105,10 +115,18 @@ def index():
 
 @app.route("/api/suggest", methods=["POST"])
 def suggest():
-    body = request.get_json(force=True)
-    title = (body.get("title") or "").strip()
+    title = (request.form.get("title") or "").strip()
     if not title:
         return jsonify({"error": "Article title is required"}), 400
+
+    image_file = request.files.get("image")
+    if not image_file:
+        return jsonify({"error": "A clipping image is required"}), 400
+
+    image_data = base64.standard_b64encode(image_file.read()).decode()
+    image_type = image_file.content_type or "image/jpeg"
+    if image_type not in ("image/jpeg", "image/png", "image/gif", "image/webp"):
+        image_type = "image/jpeg"
 
     try:
         wikitext = fetch_wikitext(title)
@@ -122,11 +140,12 @@ def suggest():
         result = ai_suggest(
             title=title,
             wikitext=wikitext,
-            headline=body.get("headline", ""),
-            newspaper=body.get("newspaper", ""),
-            location=body.get("location", ""),
-            date=body.get("date", ""),
-            clipping_text=body.get("clipping_text", ""),
+            headline=request.form.get("headline", ""),
+            newspaper=request.form.get("newspaper", ""),
+            location=request.form.get("location", ""),
+            date=request.form.get("date", ""),
+            image_data=image_data,
+            image_type=image_type,
         )
     except json.JSONDecodeError as e:
         return jsonify({"error": f"AI returned malformed JSON: {e}"}), 500

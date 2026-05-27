@@ -275,6 +275,58 @@
 
     .hint { font-size: 12px; color: var(--muted); margin-top: 6px; }
 
+    /* ── Drop zone ── */
+    .drop-zone {
+      border: 2px dashed var(--border);
+      border-radius: 8px;
+      padding: 28px 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+      position: relative;
+    }
+    .drop-zone:hover, .drop-zone.dragover {
+      border-color: var(--accent);
+      background: var(--accent-light);
+    }
+    .drop-zone.has-image {
+      border-style: solid;
+      border-color: var(--border);
+      padding: 10px;
+      cursor: default;
+    }
+    .drop-zone.has-image:hover { background: transparent; border-color: var(--border); }
+    .drop-prompt svg { color: var(--muted); margin-bottom: 8px; }
+    .drop-prompt p { font-size: 13px; color: var(--muted); }
+    .drop-prompt strong { color: var(--accent); }
+
+    .preview-wrap {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .preview-wrap img {
+      max-height: 180px;
+      max-width: 100%;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+    .preview-meta { text-align: left; font-size: 13px; color: var(--muted); }
+    .preview-meta strong { display: block; color: var(--text); margin-bottom: 4px; }
+    .btn-remove {
+      margin-top: 8px;
+      padding: 4px 10px;
+      font-size: 12px;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      background: var(--white);
+      cursor: pointer;
+      color: var(--red);
+    }
+    .btn-remove:hover { background: var(--red-bg); border-color: #fecaca; }
+
     @media (max-width: 560px) {
       .cols-2, .cols-3 { grid-template-columns: 1fr; }
     }
@@ -285,7 +337,7 @@
 
   <div class="header">
     <h1>Wikipedia × NewspaperArchive</h1>
-    <p>Paste a clipping — AI finds the right sentence and generates the ready-to-paste citation.</p>
+    <p>Upload a clipping — AI reads it, finds the right sentence, and generates the ready-to-paste citation.</p>
   </div>
 
   <!-- ── Article ── -->
@@ -347,10 +399,26 @@
       </div>
     </div>
 
-    <div class="row" id="clippingContentRow">
+    <div class="row" id="clippingImageRow">
       <div>
-        <label>Clipping Content <span style="font-weight:400;text-transform:none;letter-spacing:0">(paste OCR text or describe what the article says)</span></label>
-        <textarea id="clippingText" placeholder="Paste the OCR text from the clipping, or write a brief description — e.g. &quot;Reports her conviction for the murder of her husband Frank Klimek, sentenced to life imprisonment.&quot;"></textarea>
+        <label>Clipping Image</label>
+        <input type="file" id="imageFile" accept="image/*" style="display:none">
+        <div class="drop-zone" id="dropZone" onclick="handleDropZoneClick(event)">
+          <div class="drop-prompt" id="dropPrompt">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9l4-4 4 4 4-4 4 4"/><circle cx="8.5" cy="14.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+            <p><strong>Click to upload</strong> or drag and drop</p>
+            <p style="margin-top:3px;font-size:12px;">JPG, PNG, WebP</p>
+          </div>
+          <div class="preview-wrap" id="imagePreview" style="display:none">
+            <img id="previewImg" src="" alt="Clipping preview">
+            <div class="preview-meta">
+              <strong id="previewName"></strong>
+              <span id="previewSize"></span>
+              <br>
+              <button class="btn-remove" onclick="clearImage(event)">✕ Remove</button>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -465,11 +533,62 @@ document.getElementById('articleTitle').addEventListener('input', function () {
   );
 });
 
-// Show/hide clipping content row for further reading
+// Show/hide image upload for further reading (not needed there)
 document.getElementById('placement').addEventListener('change', function () {
-  document.getElementById('clippingContentRow').style.display =
+  document.getElementById('clippingImageRow').style.display =
     this.value === 'inline' ? '' : 'none';
 });
+
+// ── Drop zone ────────────────────────────────────────────────────
+let selectedFile = null;
+
+function handleDropZoneClick(e) {
+  if (e.target.classList.contains('btn-remove')) return;
+  if (!selectedFile) document.getElementById('imageFile').click();
+}
+
+document.getElementById('imageFile').addEventListener('change', function () {
+  if (this.files[0]) setImage(this.files[0]);
+});
+
+const dropZone = document.getElementById('dropZone');
+
+dropZone.addEventListener('dragover', e => {
+  e.preventDefault();
+  dropZone.classList.add('dragover');
+});
+dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+dropZone.addEventListener('drop', e => {
+  e.preventDefault();
+  dropZone.classList.remove('dragover');
+  const file = e.dataTransfer.files[0];
+  if (file && file.type.startsWith('image/')) setImage(file);
+});
+
+function setImage(file) {
+  selectedFile = file;
+  const reader = new FileReader();
+  reader.onload = e => {
+    document.getElementById('previewImg').src = e.target.result;
+    document.getElementById('previewName').textContent = file.name;
+    document.getElementById('previewSize').textContent =
+      (file.size / 1024).toFixed(0) + ' KB';
+    document.getElementById('dropPrompt').style.display = 'none';
+    document.getElementById('imagePreview').style.display = 'flex';
+    dropZone.classList.add('has-image');
+  };
+  reader.readAsDataURL(file);
+}
+
+function clearImage(e) {
+  e.stopPropagation();
+  selectedFile = null;
+  document.getElementById('imageFile').value = '';
+  document.getElementById('previewImg').src = '';
+  document.getElementById('dropPrompt').style.display = '';
+  document.getElementById('imagePreview').style.display = 'none';
+  dropZone.classList.remove('has-image');
+}
 
 // ── Helpers ──────────────────────────────────────────────────────
 function fmtDate(raw) {
@@ -501,18 +620,18 @@ function setStatus(msg, cls) {
 
 // ── Generate ─────────────────────────────────────────────────────
 async function generate() {
-  const title        = document.getElementById('articleTitle').value.trim();
-  const headline     = document.getElementById('headline').value.trim();
-  const newspaper    = document.getElementById('newspaper').value.trim();
-  const location     = document.getElementById('location').value.trim();
-  const dateRaw      = document.getElementById('date').value;
-  const page         = document.getElementById('page').value.trim();
-  const naUrl        = document.getElementById('naUrl').value.trim();
-  const placement    = document.getElementById('placement').value;
-  const clippingText = document.getElementById('clippingText').value.trim();
+  const title     = document.getElementById('articleTitle').value.trim();
+  const headline  = document.getElementById('headline').value.trim();
+  const newspaper = document.getElementById('newspaper').value.trim();
+  const location  = document.getElementById('location').value.trim();
+  const dateRaw   = document.getElementById('date').value;
+  const page      = document.getElementById('page').value.trim();
+  const naUrl     = document.getElementById('naUrl').value.trim();
+  const placement = document.getElementById('placement').value;
 
-  if (!title)                   { alert('Enter a Wikipedia article title.'); return; }
+  if (!title)                            { alert('Enter a Wikipedia article title.'); return; }
   if (!headline || !newspaper || !dateRaw) { alert('Fill in headline, newspaper, and date.'); return; }
+  if (placement === 'inline' && !selectedFile) { alert('Upload a clipping image.'); return; }
 
   const date   = fmtDate(dateRaw);
   const fields = { headline, newspaper, location, date, page, url: naUrl };
@@ -547,11 +666,15 @@ async function generate() {
   document.getElementById('genBtn').disabled = true;
 
   try {
-    const res = await fetch('/api/suggest', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ title, headline, newspaper, location, date, clipping_text: clippingText }),
-    });
+    const fd = new FormData();
+    fd.append('title', title);
+    fd.append('headline', headline);
+    fd.append('newspaper', newspaper);
+    fd.append('location', location);
+    fd.append('date', date);
+    fd.append('image', selectedFile);
+
+    const res = await fetch('/api/suggest', { method: 'POST', body: fd });
     const data = await res.json();
 
     if (!res.ok || data.error) {
