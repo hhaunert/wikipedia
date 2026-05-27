@@ -46,7 +46,6 @@
     .header h1 { font-size: 18px; font-weight: 700; letter-spacing: -0.01em; }
     .header p { color: var(--muted); font-size: 13px; margin-top: 3px; }
 
-    /* ── Cards ── */
     .card {
       background: var(--white);
       border: 1px solid var(--border);
@@ -62,6 +61,38 @@
       color: var(--muted);
       margin-bottom: 14px;
     }
+
+    /* ── API key section ── */
+    .key-set {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .key-status {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 13px;
+      color: var(--success);
+      font-weight: 500;
+    }
+    .key-hint {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .key-hint a { color: var(--accent); }
+    .key-input-row { display: flex; gap: 8px; }
+    .btn-link {
+      font-size: 12px;
+      color: var(--muted);
+      background: none;
+      border: none;
+      cursor: pointer;
+      text-decoration: underline;
+      padding: 0;
+    }
+    .btn-link:hover { color: var(--text); }
 
     /* ── Queue pills ── */
     .queue { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
@@ -95,7 +126,8 @@
       margin-bottom: 5px;
     }
 
-    input[type=text], input[type=url], input[type=date], select, textarea {
+    input[type=text], input[type=url], input[type=date],
+    input[type=password], select {
       width: 100%;
       padding: 8px 10px;
       border: 1px solid var(--border);
@@ -105,12 +137,11 @@
       color: var(--text);
       background: var(--white);
     }
-    input:focus, select:focus, textarea:focus {
+    input:focus, select:focus {
       outline: none;
       border-color: var(--accent);
       box-shadow: 0 0 0 3px rgba(37,99,235,0.1);
     }
-    textarea { resize: vertical; min-height: 80px; }
 
     /* ── Buttons ── */
     .btn-primary {
@@ -122,6 +153,7 @@
       font-size: 14px;
       font-weight: 600;
       cursor: pointer;
+      white-space: nowrap;
     }
     .btn-primary:hover { background: #1d4ed8; }
     .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
@@ -162,6 +194,53 @@
       display: inline-block;
     }
     @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Drop zone ── */
+    .drop-zone {
+      border: 2px dashed var(--border);
+      border-radius: 8px;
+      padding: 28px 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .drop-zone:hover, .drop-zone.dragover {
+      border-color: var(--accent);
+      background: var(--accent-light);
+    }
+    .drop-zone.has-image {
+      border-style: solid;
+      border-color: var(--border);
+      padding: 10px;
+      cursor: default;
+    }
+    .drop-zone.has-image:hover { background: transparent; border-color: var(--border); }
+    .drop-prompt svg { color: var(--muted); margin-bottom: 8px; }
+    .drop-prompt p { font-size: 13px; color: var(--muted); }
+    .drop-prompt strong { color: var(--accent); }
+
+    .preview-wrap { display: flex; align-items: flex-start; gap: 12px; }
+    .preview-wrap img {
+      max-height: 180px;
+      max-width: 55%;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+    .preview-meta { text-align: left; font-size: 13px; color: var(--muted); }
+    .preview-meta strong { display: block; color: var(--text); margin-bottom: 4px; font-size: 13px; }
+    .btn-remove {
+      margin-top: 8px;
+      padding: 4px 10px;
+      font-size: 12px;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      background: var(--white);
+      cursor: pointer;
+      color: var(--red);
+    }
+    .btn-remove:hover { background: var(--red-bg); border-color: #fecaca; }
 
     /* ── Confidence badge ── */
     .conf {
@@ -275,58 +354,6 @@
 
     .hint { font-size: 12px; color: var(--muted); margin-top: 6px; }
 
-    /* ── Drop zone ── */
-    .drop-zone {
-      border: 2px dashed var(--border);
-      border-radius: 8px;
-      padding: 28px 20px;
-      text-align: center;
-      cursor: pointer;
-      transition: border-color 0.15s, background 0.15s;
-      position: relative;
-    }
-    .drop-zone:hover, .drop-zone.dragover {
-      border-color: var(--accent);
-      background: var(--accent-light);
-    }
-    .drop-zone.has-image {
-      border-style: solid;
-      border-color: var(--border);
-      padding: 10px;
-      cursor: default;
-    }
-    .drop-zone.has-image:hover { background: transparent; border-color: var(--border); }
-    .drop-prompt svg { color: var(--muted); margin-bottom: 8px; }
-    .drop-prompt p { font-size: 13px; color: var(--muted); }
-    .drop-prompt strong { color: var(--accent); }
-
-    .preview-wrap {
-      display: flex;
-      align-items: flex-start;
-      gap: 12px;
-    }
-    .preview-wrap img {
-      max-height: 180px;
-      max-width: 100%;
-      border-radius: 5px;
-      border: 1px solid var(--border);
-      object-fit: contain;
-      flex-shrink: 0;
-    }
-    .preview-meta { text-align: left; font-size: 13px; color: var(--muted); }
-    .preview-meta strong { display: block; color: var(--text); margin-bottom: 4px; }
-    .btn-remove {
-      margin-top: 8px;
-      padding: 4px 10px;
-      font-size: 12px;
-      border: 1px solid var(--border);
-      border-radius: 5px;
-      background: var(--white);
-      cursor: pointer;
-      color: var(--red);
-    }
-    .btn-remove:hover { background: var(--red-bg); border-color: #fecaca; }
-
     @media (max-width: 560px) {
       .cols-2, .cols-3 { grid-template-columns: 1fr; }
     }
@@ -338,6 +365,30 @@
   <div class="header">
     <h1>Wikipedia × NewspaperArchive</h1>
     <p>Upload a clipping — AI reads it, finds the right sentence, and generates the ready-to-paste citation.</p>
+  </div>
+
+  <!-- ── API Key ── -->
+  <div class="card" id="apiSection">
+    <div class="card-heading">Anthropic API Key</div>
+    <div id="apiPrompt">
+      <p class="key-hint">
+        Needed to analyze clippings with AI.
+        <a href="https://console.anthropic.com/" target="_blank">Get a key at console.anthropic.com →</a>
+      </p>
+      <div class="key-input-row">
+        <input type="password" id="apiKeyInput" placeholder="sk-ant-..." autocomplete="off">
+        <button class="btn-primary" onclick="saveKey()">Save Key</button>
+      </div>
+    </div>
+    <div id="apiSet" style="display:none">
+      <div class="key-set">
+        <span class="key-status">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+          API key saved
+        </span>
+        <button class="btn-link" onclick="clearKey()">Change key</button>
+      </div>
+    </div>
   </div>
 
   <!-- ── Article ── -->
@@ -440,19 +491,15 @@
       <span id="editLinkText">Open in Edit Source</span>
     </a>
 
-    <!-- Citation wikitext -->
     <div class="out-label">Citation Wikitext</div>
     <div class="code-wrap">
       <pre id="citationOut"></pre>
       <div class="copy-row"><button class="btn-copy" onclick="cp('citationOut', this)">Copy</button></div>
     </div>
 
-    <!-- Inline: AI explanation + Ctrl+F + context -->
     <div id="inlineSection">
-
       <div class="out-label" style="display:flex;align-items:center;gap:8px;">
-        AI Placement
-        <span class="conf" id="confBadge"></span>
+        AI Placement <span class="conf" id="confBadge"></span>
       </div>
       <div class="ai-explanation">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0;margin-top:1px;color:#7c3aed"><path d="M12 2a10 10 0 1 1 0 20A10 10 0 0 1 12 2z"/><path d="M12 16v-4M12 8h.01"/></svg>
@@ -468,15 +515,11 @@
       <div class="out-label">Context in Wikitext</div>
       <div id="contextOut"></div>
       <p class="hint" id="contextHint"></p>
-
     </div>
 
-    <!-- Further reading -->
     <div id="furtherSection" style="display:none;">
-      <div class="out-label" style="display:flex;align-items:center;gap:8px;">
-        AI Note
-      </div>
-      <div class="ai-explanation" id="furtherExplanation">
+      <div class="out-label">AI Note</div>
+      <div class="ai-explanation">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0;margin-top:1px;color:#7c3aed"><path d="M12 2a10 10 0 1 1 0 20A10 10 0 0 1 12 2z"/><path d="M12 16v-4M12 8h.01"/></svg>
         <p id="furtherExplanationText"></p>
       </div>
@@ -488,7 +531,6 @@
       <p class="hint">Paste under the <code>== Further reading ==</code> section.</p>
     </div>
 
-    <!-- Edit summary -->
     <div class="out-label">Edit Summary</div>
     <div class="code-wrap">
       <pre id="summaryOut"></pre>
@@ -499,6 +541,36 @@
 
 </div>
 <script>
+// ── API key ──────────────────────────────────────────────────────
+let apiKey = localStorage.getItem('wiki_na_api_key') || '';
+
+function renderKeyState() {
+  const hasKey = !!apiKey;
+  document.getElementById('apiPrompt').style.display = hasKey ? 'none' : '';
+  document.getElementById('apiSet').style.display    = hasKey ? '' : 'none';
+}
+
+function saveKey() {
+  const val = document.getElementById('apiKeyInput').value.trim();
+  if (!val.startsWith('sk-')) { alert('That doesn\'t look like an Anthropic API key. It should start with sk-ant-'); return; }
+  apiKey = val;
+  localStorage.setItem('wiki_na_api_key', apiKey);
+  renderKeyState();
+}
+
+function clearKey() {
+  apiKey = '';
+  localStorage.removeItem('wiki_na_api_key');
+  document.getElementById('apiKeyInput').value = '';
+  renderKeyState();
+}
+
+renderKeyState();
+
+document.getElementById('apiKeyInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') saveKey();
+});
+
 // ── Queue ────────────────────────────────────────────────────────
 const QUEUE = [
   'Tillie Klimek',
@@ -533,7 +605,6 @@ document.getElementById('articleTitle').addEventListener('input', function () {
   );
 });
 
-// Show/hide image upload for further reading (not needed there)
 document.getElementById('placement').addEventListener('change', function () {
   document.getElementById('clippingImageRow').style.display =
     this.value === 'inline' ? '' : 'none';
@@ -552,11 +623,7 @@ document.getElementById('imageFile').addEventListener('change', function () {
 });
 
 const dropZone = document.getElementById('dropZone');
-
-dropZone.addEventListener('dragover', e => {
-  e.preventDefault();
-  dropZone.classList.add('dragover');
-});
+dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('dragover'); });
 dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
 dropZone.addEventListener('drop', e => {
   e.preventDefault();
@@ -571,9 +638,8 @@ function setImage(file) {
   reader.onload = e => {
     document.getElementById('previewImg').src = e.target.result;
     document.getElementById('previewName').textContent = file.name;
-    document.getElementById('previewSize').textContent =
-      (file.size / 1024).toFixed(0) + ' KB';
-    document.getElementById('dropPrompt').style.display = 'none';
+    document.getElementById('previewSize').textContent = (file.size / 1024).toFixed(0) + ' KB';
+    document.getElementById('dropPrompt').style.display   = 'none';
     document.getElementById('imagePreview').style.display = 'flex';
     dropZone.classList.add('has-image');
   };
@@ -585,7 +651,7 @@ function clearImage(e) {
   selectedFile = null;
   document.getElementById('imageFile').value = '';
   document.getElementById('previewImg').src = '';
-  document.getElementById('dropPrompt').style.display = '';
+  document.getElementById('dropPrompt').style.display   = '';
   document.getElementById('imagePreview').style.display = 'none';
   dropZone.classList.remove('has-image');
 }
@@ -608,14 +674,123 @@ function buildFurther(f) {
 }
 
 function esc(s) {
-  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 }
 
 function setStatus(msg, cls) {
   const el = document.getElementById('statusEl');
   if (!msg) { el.innerHTML = ''; return; }
-  const spinner = cls === 'loading' ? '<span class="spinner"></span>' : '';
-  el.innerHTML = `<span class="status ${cls}">${spinner}${msg}</span>`;
+  const spin = cls === 'loading' ? '<span class="spinner"></span>' : '';
+  el.innerHTML = `<span class="status ${cls}">${spin}${msg}</span>`;
+}
+
+function fileToBase64(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload  = e => resolve(e.target.result.split(',')[1]);
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+async function fetchWikitext(title) {
+  const url = `https://en.wikipedia.org/w/api.php?action=query&titles=${encodeURIComponent(title)}&prop=revisions&rvprop=content&rvslots=main&format=json&origin=*`;
+  const res  = await fetch(url);
+  const data = await res.json();
+  const pages = data.query.pages;
+  const id   = Object.keys(pages)[0];
+  if (id === '-1') return null;
+  const rev = pages[id].revisions?.[0];
+  return rev?.slots?.main?.['*'] ?? rev?.['*'] ?? null;
+}
+
+function findContext(wikitext, sentence) {
+  let idx = wikitext.indexOf(sentence);
+  let matchEnd;
+  if (idx === -1) {
+    const short = sentence.slice(0, 60);
+    idx = wikitext.indexOf(short);
+    if (idx === -1) return null;
+    matchEnd = idx + short.length;
+  } else {
+    matchEnd = idx + sentence.length;
+  }
+  const ctxStart = Math.max(0, idx - 320);
+  const ctxEnd   = Math.min(wikitext.length, matchEnd + 220);
+  return {
+    text: wikitext.slice(ctxStart, ctxEnd),
+    match_start: idx - ctxStart,
+    match_end:   matchEnd - ctxStart,
+  };
+}
+
+async function callClaude(imageFile, title, wikitext, headline, newspaper, location, date) {
+  const base64    = await fileToBase64(imageFile);
+  const validTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+  const mediaType  = validTypes.includes(imageFile.type) ? imageFile.type : 'image/jpeg';
+  const wikiBody   = wikitext.slice(0, 14000) + (wikitext.length > 14000 ? '\n[truncated]' : '');
+
+  const textPrompt = `The image is a newspaper clipping.
+
+Wikipedia article: "${title}"
+Clipping headline: ${headline}
+Source: ${newspaper}${location ? ', ' + location : ''}, ${date}
+
+=== ARTICLE WIKITEXT ===
+${wikiBody}
+
+Read the clipping and find the single best sentence in the wikitext where it should be cited inline. The <ref> tag goes immediately after that sentence's closing period.
+
+Return ONLY a JSON object, no prose, no code fences:
+{
+  "placement": "inline",
+  "ctrl_f_term": "4-8 verbatim words from the target sentence",
+  "target_sentence": "full verbatim sentence copied from the wikitext",
+  "explanation": "one sentence: exactly what claim this clipping supports",
+  "confidence": "high" | "medium" | "low"
+}
+
+If the clipping is too general to support a specific sentence, return:
+{
+  "placement": "further_reading",
+  "explanation": "one sentence explaining why it belongs in further reading",
+  "confidence": "low"
+}`;
+
+  const res = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: {
+      'x-api-key': apiKey,
+      'anthropic-version': '2023-06-01',
+      'content-type': 'application/json',
+      'anthropic-dangerous-direct-browser-access': 'true',
+    },
+    body: JSON.stringify({
+      model: 'claude-sonnet-4-6',
+      max_tokens: 600,
+      messages: [{
+        role: 'user',
+        content: [
+          { type: 'image', source: { type: 'base64', media_type: mediaType, data: base64 } },
+          { type: 'text', text: textPrompt },
+        ],
+      }],
+    }),
+  });
+
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.error?.message || `API error ${res.status}`);
+  }
+
+  const data = await res.json();
+  let raw = data.content[0].text.trim();
+  if (raw.startsWith('```')) {
+    const parts = raw.split('```');
+    raw = parts[1] || '';
+    if (raw.startsWith('json\n')) raw = raw.slice(5);
+  }
+  return JSON.parse(raw);
 }
 
 // ── Generate ─────────────────────────────────────────────────────
@@ -629,19 +804,18 @@ async function generate() {
   const naUrl     = document.getElementById('naUrl').value.trim();
   const placement = document.getElementById('placement').value;
 
-  if (!title)                            { alert('Enter a Wikipedia article title.'); return; }
-  if (!headline || !newspaper || !dateRaw) { alert('Fill in headline, newspaper, and date.'); return; }
+  if (!apiKey)                               { alert('Save your API key first (top of page).'); return; }
+  if (!title)                                { alert('Enter a Wikipedia article title.'); return; }
+  if (!headline || !newspaper || !dateRaw)   { alert('Fill in headline, newspaper, and date.'); return; }
   if (placement === 'inline' && !selectedFile) { alert('Upload a clipping image.'); return; }
 
   const date   = fmtDate(dateRaw);
   const fields = { headline, newspaper, location, date, page, url: naUrl };
   const label  = placement === 'inline' ? 'inline citation' : 'further reading';
-  const summary = `Added ${label}: ${newspaper}, ${date} via NewspaperArchive`;
 
-  // Show citation and edit summary immediately
   document.getElementById('citationOut').textContent = buildRef(fields);
   document.getElementById('furtherOut').textContent  = buildFurther(fields);
-  document.getElementById('summaryOut').textContent  = summary;
+  document.getElementById('summaryOut').textContent  = `Added ${label}: ${newspaper}, ${date} via NewspaperArchive`;
 
   const editLink = document.getElementById('editLink');
   editLink.href = `https://en.wikipedia.org/w/index.php?title=${encodeURIComponent(title)}&action=edit`;
@@ -653,64 +827,55 @@ async function generate() {
     document.getElementById('inlineSection').style.display  = 'none';
     document.getElementById('furtherSection').style.display = '';
     document.getElementById('furtherExplanationText').textContent =
-      'Placed as further reading — no AI analysis needed for section placement.';
+      'Placed as further reading — paste the entry below into the Further reading section.';
     setStatus('', '');
     return;
   }
 
-  // Inline: call server for AI suggestion
   document.getElementById('inlineSection').style.display  = '';
   document.getElementById('furtherSection').style.display = 'none';
-
-  setStatus('Analyzing…', 'loading');
+  setStatus('Reading clipping and fetching article…', 'loading');
   document.getElementById('genBtn').disabled = true;
 
   try {
-    const fd = new FormData();
-    fd.append('title', title);
-    fd.append('headline', headline);
-    fd.append('newspaper', newspaper);
-    fd.append('location', location);
-    fd.append('date', date);
-    fd.append('image', selectedFile);
-
-    const res = await fetch('/api/suggest', { method: 'POST', body: fd });
-    const data = await res.json();
-
-    if (!res.ok || data.error) {
-      setStatus('', '');
-      document.getElementById('confBadge').textContent    = '';
-      document.getElementById('explanationText').textContent = '';
-      document.getElementById('ctrlFText').textContent    = '';
-      document.getElementById('contextOut').innerHTML =
-        `<div class="notice err">${esc(data.error || 'Server error')}</div>`;
-      document.getElementById('contextHint').textContent = '';
-      return;
-    }
+    const [wikitext, aiResult] = await Promise.all([
+      fetchWikitext(title),
+      (async () => {
+        const wt = await fetchWikitext(title);
+        return callClaude(selectedFile, title, wt || '', headline, newspaper, location, date);
+      })(),
+    ]).catch(async () => {
+      // Fallback: sequential (in case parallel fetch conflicts)
+      const wt = await fetchWikitext(title);
+      const ai = await callClaude(selectedFile, title, wt || '', headline, newspaper, location, date);
+      return [wt, ai];
+    });
 
     setStatus('', '');
 
-    if (data.placement === 'further_reading') {
-      // AI decided further reading is better
-      document.getElementById('inlineSection').style.display  = 'none';
-      document.getElementById('furtherSection').style.display = '';
-      document.getElementById('furtherExplanationText').textContent =
-        data.explanation || 'AI suggests this clipping fits better as further reading.';
+    if (!wikitext) {
+      document.getElementById('contextOut').innerHTML =
+        `<div class="notice warn">Article not found on Wikipedia — check the title spelling.</div>`;
       return;
     }
 
-    // Inline placement
-    const conf = data.confidence || 'medium';
+    if (aiResult.placement === 'further_reading') {
+      document.getElementById('inlineSection').style.display  = 'none';
+      document.getElementById('furtherSection').style.display = '';
+      document.getElementById('furtherExplanationText').textContent =
+        aiResult.explanation || 'AI suggests this clipping fits better as further reading.';
+      return;
+    }
+
+    const conf   = aiResult.confidence || 'medium';
     const confEl = document.getElementById('confBadge');
     confEl.textContent = conf;
-    confEl.className = `conf ${conf}`;
+    confEl.className   = `conf ${conf}`;
+    document.getElementById('explanationText').textContent = aiResult.explanation || '';
+    document.getElementById('ctrlFText').textContent       = aiResult.ctrl_f_term || '—';
 
-    document.getElementById('explanationText').textContent = data.explanation || '';
-    document.getElementById('ctrlFText').textContent = data.ctrl_f_term || '—';
-
-    // Context
-    const ctx = data.context;
-    if (ctx && ctx.text) {
+    const ctx = aiResult.target_sentence ? findContext(wikitext, aiResult.target_sentence) : null;
+    if (ctx) {
       const before  = esc(ctx.text.slice(0, ctx.match_start));
       const matched = esc(ctx.text.slice(ctx.match_start, ctx.match_end));
       const after   = esc(ctx.text.slice(ctx.match_end));
@@ -720,14 +885,14 @@ async function generate() {
         'Paste the citation immediately after the highlighted sentence (after the closing period).';
     } else {
       document.getElementById('contextOut').innerHTML =
-        `<div class="notice warn">Target sentence not found verbatim in wikitext — use the Ctrl+F term above to locate it manually.</div>`;
+        `<div class="notice warn">Couldn't pinpoint the exact sentence — use the Ctrl+F term above to find it in the Wikipedia editor.</div>`;
       document.getElementById('contextHint').textContent = '';
     }
 
   } catch (err) {
     setStatus('', '');
     document.getElementById('contextOut').innerHTML =
-      `<div class="notice err">Request failed: ${esc(err.message)}</div>`;
+      `<div class="notice err">${esc(err.message)}</div>`;
   } finally {
     document.getElementById('genBtn').disabled = false;
   }
