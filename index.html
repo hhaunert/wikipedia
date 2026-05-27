@@ -16,12 +16,14 @@
       --success: #166534;
       --success-bg: #dcfce7;
       --warn-bg: #fefce8;
-      --warn-border: #ca8a04;
+      --warn-border: #fde68a;
       --warn-text: #713f12;
       --code-bg: #f0f0eb;
       --highlight: #fef08a;
       --red: #dc2626;
       --red-bg: #fef2f2;
+      --purple: #7c3aed;
+      --purple-bg: #f5f3ff;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -40,20 +42,9 @@
       padding: 28px 16px 60px;
     }
 
-    /* ── Header ── */
-    .header {
-      margin-bottom: 24px;
-    }
-    .header h1 {
-      font-size: 18px;
-      font-weight: 700;
-      letter-spacing: -0.01em;
-    }
-    .header p {
-      color: var(--muted);
-      font-size: 13px;
-      margin-top: 3px;
-    }
+    .header { margin-bottom: 24px; }
+    .header h1 { font-size: 18px; font-weight: 700; letter-spacing: -0.01em; }
+    .header p { color: var(--muted); font-size: 13px; margin-top: 3px; }
 
     /* ── Cards ── */
     .card {
@@ -63,7 +54,6 @@
       padding: 18px 20px;
       margin-bottom: 14px;
     }
-
     .card-heading {
       font-size: 11px;
       font-weight: 700;
@@ -74,13 +64,7 @@
     }
 
     /* ── Queue pills ── */
-    .queue {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 14px;
-    }
-
+    .queue { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
     .q-pill {
       padding: 4px 11px;
       font-size: 12px;
@@ -100,7 +84,6 @@
     .row:last-child { margin-bottom: 0; }
     .cols-2 { grid-template-columns: 1fr 1fr; }
     .cols-3 { grid-template-columns: 1fr 1fr 1fr; }
-    .cols-4 { grid-template-columns: 1fr 1fr 1fr 80px; }
 
     label {
       display: block;
@@ -121,14 +104,13 @@
       font-family: inherit;
       color: var(--text);
       background: var(--white);
-      appearance: auto;
     }
     input:focus, select:focus, textarea:focus {
       outline: none;
       border-color: var(--accent);
       box-shadow: 0 0 0 3px rgba(37,99,235,0.1);
     }
-    textarea { resize: vertical; min-height: 62px; }
+    textarea { resize: vertical; min-height: 80px; }
 
     /* ── Buttons ── */
     .btn-primary {
@@ -140,7 +122,6 @@
       font-size: 14px;
       font-weight: 600;
       cursor: pointer;
-      letter-spacing: -0.01em;
     }
     .btn-primary:hover { background: #1d4ed8; }
     .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
@@ -159,17 +140,42 @@
     .btn-copy:hover { background: #e4e4dc; }
     .btn-copy.ok { background: var(--success-bg); color: var(--success); border-color: #86efac; }
 
-    /* ── Status badge ── */
+    /* ── Status ── */
     .status {
-      display: inline-block;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
       padding: 3px 9px;
       border-radius: 12px;
       font-size: 12px;
       font-weight: 500;
     }
     .status.loading { background: var(--accent-light); color: var(--accent); }
-    .status.ok { background: var(--success-bg); color: var(--success); }
     .status.err { background: var(--red-bg); color: var(--red); }
+
+    .spinner {
+      width: 12px; height: 12px;
+      border: 2px solid currentColor;
+      border-top-color: transparent;
+      border-radius: 50%;
+      animation: spin 0.6s linear infinite;
+      display: inline-block;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Confidence badge ── */
+    .conf {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .conf.high { background: var(--success-bg); color: var(--success); }
+    .conf.medium { background: var(--warn-bg); color: var(--warn-text); }
+    .conf.low { background: var(--red-bg); color: var(--red); }
 
     /* ── Output ── */
     .output { display: none; }
@@ -186,9 +192,6 @@
     }
     .out-label:first-child { margin-top: 0; }
 
-    .code-wrap {
-      position: relative;
-    }
     .code-wrap pre {
       background: var(--code-bg);
       border: 1px solid var(--border);
@@ -205,6 +208,18 @@
       justify-content: flex-end;
       margin-top: 5px;
     }
+
+    .ai-explanation {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 13px;
+      background: var(--purple-bg);
+      border: 1px solid #ddd6fe;
+      border-radius: 7px;
+      font-size: 13px;
+    }
+    .ai-explanation p { flex: 1; color: var(--purple); }
 
     .ctrlf-row {
       display: flex;
@@ -244,8 +259,8 @@
       border-radius: 7px;
       font-size: 13px;
     }
-    .notice.warn { background: var(--warn-bg); border: 1px solid #fde68a; color: var(--warn-text); }
-    .notice.err { background: var(--red-bg); border: 1px solid #fecaca; color: var(--red); }
+    .notice.warn { background: var(--warn-bg); border: 1px solid var(--warn-border); color: var(--warn-text); }
+    .notice.err  { background: var(--red-bg);  border: 1px solid #fecaca; color: var(--red); }
 
     .edit-link {
       font-size: 13px;
@@ -253,15 +268,15 @@
       text-decoration: none;
       display: inline-flex;
       align-items: center;
-      gap: 4px;
+      gap: 5px;
       margin-bottom: 14px;
     }
     .edit-link:hover { text-decoration: underline; }
 
-    .hint { font-size: 12px; color: var(--muted); margin-top: 5px; }
+    .hint { font-size: 12px; color: var(--muted); margin-top: 6px; }
 
     @media (max-width: 560px) {
-      .cols-2, .cols-3, .cols-4 { grid-template-columns: 1fr; }
+      .cols-2, .cols-3 { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -270,7 +285,7 @@
 
   <div class="header">
     <h1>Wikipedia × NewspaperArchive</h1>
-    <p>Generate paste-ready citations and find insertion points in Wikipedia articles.</p>
+    <p>Paste a clipping — AI finds the right sentence and generates the ready-to-paste citation.</p>
   </div>
 
   <!-- ── Article ── -->
@@ -288,12 +303,14 @@
   <!-- ── Clipping ── -->
   <div class="card">
     <div class="card-heading">Clipping Details</div>
+
     <div class="row">
       <div>
         <label>Headline</label>
         <input type="text" id="headline" placeholder="As it appears in the newspaper">
       </div>
     </div>
+
     <div class="row cols-3">
       <div>
         <label>Newspaper</label>
@@ -308,6 +325,7 @@
         <input type="text" id="page" placeholder="e.g. 1">
       </div>
     </div>
+
     <div class="row cols-2">
       <div>
         <label>Date</label>
@@ -321,21 +339,18 @@
         </select>
       </div>
     </div>
+
     <div class="row">
       <div>
         <label>NewspaperArchive URL</label>
         <input type="url" id="naUrl" placeholder="https://www.newspaperarchive.com/...">
       </div>
     </div>
-  </div>
 
-  <!-- ── Insertion point ── -->
-  <div class="card" id="insertionCard">
-    <div class="card-heading">Insertion Point</div>
-    <div class="row">
+    <div class="row" id="clippingContentRow">
       <div>
-        <label>Phrase from the sentence this clipping supports</label>
-        <textarea id="searchPhrase" placeholder="Paste a distinctive phrase from the target sentence — e.g. &quot;convicted of the murder of her husband&quot;. Used to locate the exact spot in the wikitext."></textarea>
+        <label>Clipping Content <span style="font-weight:400;text-transform:none;letter-spacing:0">(paste OCR text or describe what the article says)</span></label>
+        <textarea id="clippingText" placeholder="Paste the OCR text from the clipping, or write a brief description — e.g. &quot;Reports her conviction for the murder of her husband Frank Klimek, sentenced to life imprisonment.&quot;"></textarea>
       </div>
     </div>
   </div>
@@ -350,36 +365,57 @@
   <div class="card output" id="outputCard">
 
     <a class="edit-link" id="editLink" href="#" target="_blank">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-      Open in Edit Source
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+        <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+      </svg>
+      <span id="editLinkText">Open in Edit Source</span>
     </a>
 
     <!-- Citation wikitext -->
     <div class="out-label">Citation Wikitext</div>
     <div class="code-wrap">
       <pre id="citationOut"></pre>
-      <div class="copy-row"><button class="btn-copy" onclick="cp('citationOut',this)">Copy</button></div>
+      <div class="copy-row"><button class="btn-copy" onclick="cp('citationOut', this)">Copy</button></div>
     </div>
 
-    <!-- Ctrl+F + context (inline only) -->
+    <!-- Inline: AI explanation + Ctrl+F + context -->
     <div id="inlineSection">
+
+      <div class="out-label" style="display:flex;align-items:center;gap:8px;">
+        AI Placement
+        <span class="conf" id="confBadge"></span>
+      </div>
+      <div class="ai-explanation">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0;margin-top:1px;color:#7c3aed"><path d="M12 2a10 10 0 1 1 0 20A10 10 0 0 1 12 2z"/><path d="M12 16v-4M12 8h.01"/></svg>
+        <p id="explanationText"></p>
+      </div>
+
       <div class="out-label">Ctrl+F Search Term</div>
       <div class="ctrlf-row">
         <code id="ctrlFText"></code>
-        <button class="btn-copy" onclick="cp('ctrlFText',this)">Copy</button>
+        <button class="btn-copy" onclick="cp('ctrlFText', this)">Copy</button>
       </div>
 
       <div class="out-label">Context in Wikitext</div>
       <div id="contextOut"></div>
       <p class="hint" id="contextHint"></p>
+
     </div>
 
-    <!-- Further reading (further only) -->
+    <!-- Further reading -->
     <div id="furtherSection" style="display:none;">
-      <div class="out-label">Further Reading Entry</div>
+      <div class="out-label" style="display:flex;align-items:center;gap:8px;">
+        AI Note
+      </div>
+      <div class="ai-explanation" id="furtherExplanation">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0;margin-top:1px;color:#7c3aed"><path d="M12 2a10 10 0 1 1 0 20A10 10 0 0 1 12 2z"/><path d="M12 16v-4M12 8h.01"/></svg>
+        <p id="furtherExplanationText"></p>
+      </div>
+      <div class="out-label" style="margin-top:14px;">Further Reading Entry</div>
       <div class="code-wrap">
         <pre id="furtherOut"></pre>
-        <div class="copy-row"><button class="btn-copy" onclick="cp('furtherOut',this)">Copy</button></div>
+        <div class="copy-row"><button class="btn-copy" onclick="cp('furtherOut', this)">Copy</button></div>
       </div>
       <p class="hint">Paste under the <code>== Further reading ==</code> section.</p>
     </div>
@@ -388,13 +424,12 @@
     <div class="out-label">Edit Summary</div>
     <div class="code-wrap">
       <pre id="summaryOut"></pre>
-      <div class="copy-row"><button class="btn-copy" onclick="cp('summaryOut',this)">Copy</button></div>
+      <div class="copy-row"><button class="btn-copy" onclick="cp('summaryOut', this)">Copy</button></div>
     </div>
 
   </div>
 
 </div>
-
 <script>
 // ── Queue ────────────────────────────────────────────────────────
 const QUEUE = [
@@ -423,17 +458,16 @@ QUEUE.forEach(title => {
   queueEl.appendChild(btn);
 });
 
-// Sync active pill when user types
-document.getElementById('articleTitle').addEventListener('input', function() {
+document.getElementById('articleTitle').addEventListener('input', function () {
   const val = this.value.trim();
-  document.querySelectorAll('.q-pill').forEach(b => {
-    b.classList.toggle('active', b.textContent === val);
-  });
+  document.querySelectorAll('.q-pill').forEach(b =>
+    b.classList.toggle('active', b.textContent === val)
+  );
 });
 
-// Show/hide insertion point card
-document.getElementById('placement').addEventListener('change', function() {
-  document.getElementById('insertionCard').style.display =
+// Show/hide clipping content row for further reading
+document.getElementById('placement').addEventListener('change', function () {
+  document.getElementById('clippingContentRow').style.display =
     this.value === 'inline' ? '' : 'none';
 });
 
@@ -442,7 +476,7 @@ function fmtDate(raw) {
   if (!raw) return '';
   const [y, m, d] = raw.split('-').map(Number);
   return new Date(y, m - 1, d).toLocaleDateString('en-US', {
-    month: 'long', day: 'numeric', year: 'numeric'
+    month: 'long', day: 'numeric', year: 'numeric',
   });
 }
 
@@ -455,62 +489,19 @@ function buildFurther(f) {
 }
 
 function esc(s) {
-  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-}
-
-// Strip common wikitext markup so phrase search works on rendered-like text
-function searchableText(wikitext) {
-  return wikitext
-    .replace(/<ref[^>]*>[\s\S]*?<\/ref>/gi, '')
-    .replace(/<ref[^>]*\/>/gi, '')
-    .replace(/\{\{[^{}]*\}\}/g, '')
-    .replace(/\[\[(?:[^\]|]+\|)?([^\]]+)\]\]/g, '$1')
-    .replace(/'{2,3}/g, '');
-}
-
-function findPhrase(wikitext, phrase) {
-  if (!phrase.trim()) return null;
-  const clean = searchableText(wikitext);
-  const idx = clean.toLowerCase().indexOf(phrase.toLowerCase().trim());
-  if (idx === -1) return null;
-
-  // Find end of the sentence containing the match
-  const afterMatch = idx + phrase.trim().length;
-  let sentEnd = clean.indexOf('.', afterMatch);
-  if (sentEnd === -1) sentEnd = afterMatch;
-
-  const ctxStart = Math.max(0, idx - 280);
-  const ctxEnd = Math.min(clean.length, sentEnd + 120);
-  const ctx = clean.slice(ctxStart, ctxEnd);
-  const mStart = idx - ctxStart;
-  const mEnd = mStart + phrase.trim().length;
-
-  return {
-    ctx, mStart, mEnd,
-    ctrlF: phrase.trim().slice(0, 45)
-  };
-}
-
-async function fetchWikitext(title) {
-  const url = `https://en.wikipedia.org/w/api.php?action=query&titles=${encodeURIComponent(title)}&prop=revisions&rvprop=content&rvslots=main&format=json&origin=*`;
-  const res = await fetch(url);
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  const data = await res.json();
-  const pages = data.query.pages;
-  const id = Object.keys(pages)[0];
-  if (id === '-1') return null;
-  const rev = pages[id].revisions?.[0];
-  return rev?.slots?.main?.['*'] ?? rev?.['*'] ?? null;
+  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
 function setStatus(msg, cls) {
   const el = document.getElementById('statusEl');
-  el.innerHTML = msg ? `<span class="status ${cls}">${msg}</span>` : '';
+  if (!msg) { el.innerHTML = ''; return; }
+  const spinner = cls === 'loading' ? '<span class="spinner"></span>' : '';
+  el.innerHTML = `<span class="status ${cls}">${spinner}${msg}</span>`;
 }
 
 // ── Generate ─────────────────────────────────────────────────────
 async function generate() {
-  const articleTitle = document.getElementById('articleTitle').value.trim();
+  const title        = document.getElementById('articleTitle').value.trim();
   const headline     = document.getElementById('headline').value.trim();
   const newspaper    = document.getElementById('newspaper').value.trim();
   const location     = document.getElementById('location').value.trim();
@@ -518,108 +509,115 @@ async function generate() {
   const page         = document.getElementById('page').value.trim();
   const naUrl        = document.getElementById('naUrl').value.trim();
   const placement    = document.getElementById('placement').value;
-  const searchPhrase = document.getElementById('searchPhrase').value.trim();
+  const clippingText = document.getElementById('clippingText').value.trim();
 
-  if (!articleTitle) { alert('Enter a Wikipedia article title.'); return; }
-  if (!headline || !newspaper || !dateRaw) {
-    alert('Please fill in headline, newspaper, and date.'); return;
-  }
+  if (!title)                   { alert('Enter a Wikipedia article title.'); return; }
+  if (!headline || !newspaper || !dateRaw) { alert('Fill in headline, newspaper, and date.'); return; }
 
-  const date = fmtDate(dateRaw);
+  const date   = fmtDate(dateRaw);
   const fields = { headline, newspaper, location, date, page, url: naUrl };
+  const label  = placement === 'inline' ? 'inline citation' : 'further reading';
+  const summary = `Added ${label}: ${newspaper}, ${date} via NewspaperArchive`;
 
-  // Build outputs
-  const citation = buildRef(fields);
-  const further  = buildFurther(fields);
-  const placementLabel = placement === 'inline' ? 'inline citation' : 'further reading';
-  const summary  = `Added ${placementLabel}: ${newspaper}, ${date} via NewspaperArchive`;
-
-  document.getElementById('citationOut').textContent = citation;
-  document.getElementById('furtherOut').textContent  = further;
+  // Show citation and edit summary immediately
+  document.getElementById('citationOut').textContent = buildRef(fields);
+  document.getElementById('furtherOut').textContent  = buildFurther(fields);
   document.getElementById('summaryOut').textContent  = summary;
 
-  // Edit link
   const editLink = document.getElementById('editLink');
-  editLink.href = `https://en.wikipedia.org/w/index.php?title=${encodeURIComponent(articleTitle)}&action=edit`;
-  editLink.lastChild.textContent = ` Open ${articleTitle} in Edit Source`;
+  editLink.href = `https://en.wikipedia.org/w/index.php?title=${encodeURIComponent(title)}&action=edit`;
+  document.getElementById('editLinkText').textContent = `Open ${title} in Edit Source`;
 
-  // Show/hide sections
-  document.getElementById('inlineSection').style.display  = placement === 'inline'  ? '' : 'none';
-  document.getElementById('furtherSection').style.display = placement === 'further' ? '' : 'none';
   document.getElementById('outputCard').classList.add('visible');
 
-  if (placement !== 'inline') {
+  if (placement === 'further') {
+    document.getElementById('inlineSection').style.display  = 'none';
+    document.getElementById('furtherSection').style.display = '';
+    document.getElementById('furtherExplanationText').textContent =
+      'Placed as further reading — no AI analysis needed for section placement.';
     setStatus('', '');
     return;
   }
 
-  // Fetch wikitext + find insertion point
-  setStatus('Fetching article…', 'loading');
+  // Inline: call server for AI suggestion
+  document.getElementById('inlineSection').style.display  = '';
+  document.getElementById('furtherSection').style.display = 'none';
+
+  setStatus('Analyzing…', 'loading');
   document.getElementById('genBtn').disabled = true;
 
   try {
-    const wikitext = await fetchWikitext(articleTitle);
+    const res = await fetch('/api/suggest', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ title, headline, newspaper, location, date, clipping_text: clippingText }),
+    });
+    const data = await res.json();
 
-    if (!wikitext) {
-      setStatus('Article not found', 'err');
-      document.getElementById('ctrlFText').textContent = '';
-      document.getElementById('contextOut').innerHTML  =
-        `<div class="notice err">Could not find "${articleTitle}" on Wikipedia. Check the title spelling.</div>`;
+    if (!res.ok || data.error) {
+      setStatus('', '');
+      document.getElementById('confBadge').textContent    = '';
+      document.getElementById('explanationText').textContent = '';
+      document.getElementById('ctrlFText').textContent    = '';
+      document.getElementById('contextOut').innerHTML =
+        `<div class="notice err">${esc(data.error || 'Server error')}</div>`;
       document.getElementById('contextHint').textContent = '';
       return;
     }
 
     setStatus('', '');
 
-    if (!searchPhrase) {
-      document.getElementById('ctrlFText').textContent = '—';
-      document.getElementById('contextOut').innerHTML  =
-        `<div class="notice warn">Enter a phrase from the target sentence above to locate the insertion point in the wikitext.</div>`;
-      document.getElementById('contextHint').textContent = '';
+    if (data.placement === 'further_reading') {
+      // AI decided further reading is better
+      document.getElementById('inlineSection').style.display  = 'none';
+      document.getElementById('furtherSection').style.display = '';
+      document.getElementById('furtherExplanationText').textContent =
+        data.explanation || 'AI suggests this clipping fits better as further reading.';
       return;
     }
 
-    const match = findPhrase(wikitext, searchPhrase);
+    // Inline placement
+    const conf = data.confidence || 'medium';
+    const confEl = document.getElementById('confBadge');
+    confEl.textContent = conf;
+    confEl.className = `conf ${conf}`;
 
-    if (!match) {
-      document.getElementById('ctrlFText').textContent = searchPhrase.slice(0, 45);
-      document.getElementById('contextOut').innerHTML  =
-        `<div class="notice warn">Phrase not found in the article wikitext. Try a shorter phrase (3–6 words), or copy the exact wording from Wikipedia's rendered article text.</div>`;
+    document.getElementById('explanationText').textContent = data.explanation || '';
+    document.getElementById('ctrlFText').textContent = data.ctrl_f_term || '—';
+
+    // Context
+    const ctx = data.context;
+    if (ctx && ctx.text) {
+      const before  = esc(ctx.text.slice(0, ctx.match_start));
+      const matched = esc(ctx.text.slice(ctx.match_start, ctx.match_end));
+      const after   = esc(ctx.text.slice(ctx.match_end));
+      document.getElementById('contextOut').innerHTML =
+        `<div class="context-block">${before}<mark>${matched}</mark>${after}</div>`;
+      document.getElementById('contextHint').textContent =
+        'Paste the citation immediately after the highlighted sentence (after the closing period).';
+    } else {
+      document.getElementById('contextOut').innerHTML =
+        `<div class="notice warn">Target sentence not found verbatim in wikitext — use the Ctrl+F term above to locate it manually.</div>`;
       document.getElementById('contextHint').textContent = '';
-      return;
     }
-
-    // Render context with highlight
-    document.getElementById('ctrlFText').textContent = match.ctrlF;
-
-    const before  = esc(match.ctx.slice(0, match.mStart));
-    const matched = esc(match.ctx.slice(match.mStart, match.mEnd));
-    const after   = esc(match.ctx.slice(match.mEnd));
-
-    document.getElementById('contextOut').innerHTML =
-      `<div class="context-block">${before}<mark>${matched}</mark>${after}</div>`;
-    document.getElementById('contextHint').textContent =
-      'Paste the citation immediately after the sentence containing the highlighted phrase (after the closing period).';
 
   } catch (err) {
-    setStatus('Error', 'err');
+    setStatus('', '');
     document.getElementById('contextOut').innerHTML =
-      `<div class="notice err">Failed to fetch article: ${esc(err.message)}</div>`;
+      `<div class="notice err">Request failed: ${esc(err.message)}</div>`;
   } finally {
     document.getElementById('genBtn').disabled = false;
   }
 }
 
-// ── Copy helper ──────────────────────────────────────────────────
+// ── Copy ─────────────────────────────────────────────────────────
 async function cp(id, btn) {
   const text = document.getElementById(id).textContent;
-  try {
-    await navigator.clipboard.writeText(text);
-  } catch {
+  try { await navigator.clipboard.writeText(text); }
+  catch {
     const ta = document.createElement('textarea');
     ta.value = text; document.body.appendChild(ta);
-    ta.select(); document.execCommand('copy');
-    document.body.removeChild(ta);
+    ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
   }
   btn.textContent = 'Copied!';
   btn.classList.add('ok');
